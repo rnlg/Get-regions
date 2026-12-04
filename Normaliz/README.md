@@ -58,9 +58,14 @@ wolframscript makeNormaliz.wls
 ```
 
 which will:
-1. compile `GmpBootstrap.so` and `ConvexHullNormaliz.so` into `Normaliz/`;
-2. load them in a test kernel and check a known 2-D case;
-3. install both to `$UserBaseDirectory/SystemFiles/LibraryResources/<system>/`
+1. **check whether Wolfram's own `libgmp` is compatible with `libflint`**
+   (i.e. whether it exports the classic symbol `__gmpn_add_nc` that
+   `libnormaliz` needs);
+2. compile `ConvexHullNormaliz.so`, and `GmpBootstrap.so` **only if** that
+   check says the kernel's GMP is not compatible;
+3. load them in a test kernel and check a known 2-D case;
+4. install the built library(ies) to
+   `$UserBaseDirectory/SystemFiles/LibraryResources/<system>/`
    (the directory `FindLibrary` searches).
 
 After that, in a **new** Wolfram session:

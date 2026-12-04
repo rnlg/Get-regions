@@ -36,6 +36,16 @@ WOLFRAM_INCLUDE ?= $(firstword \
 BOOTSTRAP = GmpBootstrap.so
 TARGET    = ConvexHullNormaliz.so
 
+# SKIP_BOOTSTRAP=1  ->  build only ConvexHullNormaliz.so.  Use this when the
+# libgmp shipped with Wolfram is already compatible with libflint/libnormaliz
+# (i.e. it exports the classic GMP symbol __gmpn_add_nc), so that the GMP
+# preload helper is not needed.  makeNormaliz.wls sets this automatically.
+ifneq ($(SKIP_BOOTSTRAP),1)
+LIBS = $(BOOTSTRAP) $(TARGET)
+else
+LIBS = $(TARGET)
+endif
+
 # Installation directory used by FindLibrary (same layout as
 # CCompilerDriver`CreateLibrary, i.e. $UserBaseDirectory/SystemFiles/
 # LibraryResources/<SystemID>/).  Overridable, e.g.
@@ -44,7 +54,7 @@ USER_BASE  ?= ${HOME}/.Wolfram
 SYSTEMID   ?= $(shell uname -s)-$(shell uname -m | sed -e 's/x86_64/x86-64/' -e 's/aarch64/arm64/')
 INSTALL_DIR ?= $(USER_BASE)/SystemFiles/LibraryResources/$(SYSTEMID)
 
-all: $(BOOTSTRAP) $(TARGET)
+all: $(LIBS)
 
 # Sanity check: fail early if WolframLibrary.h cannot be located.
 check-include:
@@ -59,7 +69,7 @@ $(TARGET): ConvexHullNormaliz.cpp check-include
 
 install: all
 	mkdir -p $(INSTALL_DIR)
-	cp $(BOOTSTRAP) $(TARGET) $(INSTALL_DIR)/
+	cp $(LIBS) $(INSTALL_DIR)/
 
 clean:
 	rm -f $(BOOTSTRAP) $(TARGET)
